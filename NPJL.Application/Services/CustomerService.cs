@@ -75,6 +75,7 @@ namespace NPJL.Application.Services
             var customers = await _customerRepository.GetAllAsync();
 
             return customers
+                .Where(c => c.IsActive)
                 .OrderBy(c => c.Id)
                 .Select(ToDto)
                 .ToList();
@@ -85,6 +86,16 @@ namespace NPJL.Application.Services
             var customer = await _customerRepository.GetByIdAsync(id);
 
             return customer == null ? null : ToDto(customer);
+        }
+
+        public async Task DeactivateAsync(int id)
+        {
+            var customer = await _customerRepository.GetByIdAsync(id)
+                ?? throw new Exception("Can not find customer");
+
+            customer.IsActive = false;
+
+            await _customerRepository.UpdateAsync(customer);
         }
 
         private static CustomerDto ToDto(Customer customer)
