@@ -1,0 +1,90 @@
+﻿@page "/customers"
+@using Microsoft.AspNetCore.Components.Authorization
+@using NPJL.Application.DTOs.Customers
+@using NPJL.Application.Services
+@inject CustomerService CustomerService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Customers</PageTitle>
+
+<AuthorizeView Roles="Administrator,Employee">
+    <Authorized>
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-10">
+                    <h1 class="h1 mb-4 text-center">Customers</h1>
+
+                    @if (errorMessage != null)
+                    {
+                        <div class="alert alert-danger">@errorMessage</div>
+                    }
+                    else if (customers == null)
+                    {
+                        <p>Loading customers...</p>
+                    }
+                    else if (customers.Count == 0)
+                    {
+                        <p>No Customers found</p>
+                    }
+                    else
+                    {
+                        <div class="card mb-4 shadow-sm">
+                            <div class="card-body">
+                                <table class="table table-striped table-hover table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Customer Number</th>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Phone</th>
+                                            <th>Address</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var c in customers)
+                                        {
+                                            <tr>
+                                                <td>@c.Id</td>
+                                                <td>@c.Name</td>
+                                                <td>@c.ContactInfo?.Email</td>
+                                                <td>@c.ContactInfo?.Telephone</td>
+                                                <td>@c.ContactInfo?.Address</td>
+                                                <td><a class="btn btn-sm btn-outline-secondary" href="/customers/@c.Id">Details</a></td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <p class="text-center mt-4">You do not have access to this page.</p>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    private List<CustomerDto>? customers;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = state.User;
+
+        if (!user.IsInRole("Administrator") && !user.IsInRole("Employee")) return;
+
+        try
+        {
+            customers = await CustomerService.GetAllAsync();
+        }
+        catch (Exception)
+        {
+            errorMessage = "Could not load customers, please try again";
+        }
+    }
+}
