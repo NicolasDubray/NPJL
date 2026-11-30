@@ -1,0 +1,198 @@
+﻿@page "/customers/{Id:int}"
+@using Microsoft.AspNetCore.Components.Authorization
+@using NPJL.Application.DTOs.Bookings
+@using NPJL.Application.DTOs.Customers
+@using NPJL.Application.DTOs.Invoices
+@using NPJL.Application.Services
+@inject CustomerService CustomerService
+@inject BookingService BookingService
+@inject InvoiceService InvoiceService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Customer details</PageTitle>
+
+<AuthorizeView Roles="Administrator,Employee">
+    <Authorized>
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-10">
+                    <a href="/customers" class="btn btn-link px-0 mb-2">&larr; Back to customers</a>
+
+                    @if (errorMessage != null)
+                    {
+                        <div class="alert alert-danger">@errorMessage</div>
+                    }
+                    else if (!isLoaded)
+                    {
+                        <p>Loading customer...</p>
+                    }
+                    else if (customer == null)
+                    {
+                        <p>Customer not found</p>
+                    }
+                    else
+                    {
+                        <h1 class="h1 mb-4 text-center">@customer.Name</h1>
+
+                        <h3 class="h4">Customer information</h3>
+                        <div class="card mb-4 shadow-sm">
+                            <div class="card-body">
+                                <table class="table table-striped table-bordered">
+                                    <thead>
+                                        <tr><th>Customer Number</th><th>Name</th><th>Email</th>
+                                            <th>Phone</th><th>Address</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>@customer.Id</td>
+                                            <td>@customer.Name</td>
+                                            <td>@customer.ContactInfo?.Email</td>
+                                            <td>@customer.ContactInfo?.Telephone</td>
+                                            <td>@customer.ContactInfo?.Address</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        @if (bookings.Count == 0 && invoices.Count == 0)
+                        {
+                            <p>No history found</p>
+                        }
+                        else
+                        {
+                            <h3 class="h4">Ongoing orders</h3>
+                            <div class="card mb-4 shadow-sm">
+                                <div class="card-body">
+                                    @if (OngoingOrders.Count == 0)
+                                    {
+                                        <p>No ongoing orders</p>
+                                    }
+                                    else
+                                    {
+                                        <table class="table table-striped table-bordered">
+                                            <thead>
+                                                <tr><th>Order</th><th>Start</th><th>End</th><th>Status</th></tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var b in OngoingOrders)
+                                                {
+                                                    <tr><td>@b.Id</td><td>@b.StartTime</td>
+                                                        <td>@b.EndTime</td><td>@b.Status</td></tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                </div>
+                            </div>
+
+                            <h3 class="h4">Order history</h3>
+                            <div class="card mb-4 shadow-sm">
+                                <div class="card-body">
+                                    @if (FinishedOrders.Count == 0)
+                                    {
+                                        <p>No finished orders</p>
+                                    }
+                                    else
+                                    {
+                                        <table class="table table-striped table-bordered">
+                                            <thead>
+                                                <tr><th>Order</th><th>Start</th>
+                                                    <th>End</th><th>Status</th></tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var b in FinishedOrders)
+                                                {
+                                                    <tr><td>@b.Id</td><td>@b.StartTime</td
+                                                    ><td>@b.EndTime</td><td>@b.Status</td></tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                </div>
+                            </div>
+
+                            <h3 class="h4">Invoices</h3>
+                            <div class="card mb-4 shadow-sm">
+                                <div class="card-body">
+                                    @if (invoices.Count == 0)
+                                    {
+                                        <p>No invoices</p>
+                                    }
+                                    else
+                                    {
+                                        <table class="table table-striped table-bordered">
+                                            <thead>
+                                                <tr><th>OCR</th><th>Amount</th><th>Send date</th><th>Expiry date</th><th>Status</th></tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var i in invoices.OrderByDescending(i => i.SendDate))
+                                                {
+                                                    <tr>
+                                                        <td>@i.OCR</td>
+                                                        <td>@i.Amount</td>
+                                                        <td>@i.SendDate?.ToString("yyyy-MM-dd")</td>
+                                                        <td>@i.ExpiryDate?.ToString("yyyy-MM-dd")</td>
+                                                        <td>@i.Status</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <p class="text-center mt-4">You do not have access to this page.</p>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private CustomerDto? customer;
+    private List<BookingDto> bookings = [];
+    private List<InvoiceDto> invoices = [];
+    private bool isLoaded;
+    private string? errorMessage;
+
+    private List<BookingDto> OngoingOrders => bookings
+        .Where(b => b.Status == "Received" || b.Status == "InProgress")
+        .OrderByDescending(b => b.StartTime)
+        .ToList();
+
+    private List<BookingDto> FinishedOrders => bookings
+        .Where(b => b.Status == "Finished")
+        .OrderByDescending(b => b.StartTime)
+        .ToList();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = state.User;
+
+        if (!user.IsInRole("Administrator") && !user.IsInRole("Employee")) return;
+
+        try
+        {
+            customer = await CustomerService.GetProfileByIdAsync(Id);
+
+            if (customer != null)
+            {
+                bookings = await BookingService.GetByCustomerIdAsync(customer.Id);
+                invoices = await InvoiceService.GetByCustomerIdAsync(customer.Id);
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "Could not load the customer, please try again";
+        }
+
+        isLoaded = true;
+    }
+}

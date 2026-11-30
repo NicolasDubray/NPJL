@@ -70,5 +70,51 @@ namespace NPJL.Application.Services
             };
 
         }
+        public async Task<List<CustomerDto>> GetAllAsync()
+        {
+            var customers = await _customerRepository.GetAllAsync();
+
+            return customers
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.Id)
+                .Select(ToDto)
+                .ToList();
+        }
+
+        public async Task<CustomerDto?> GetProfileByIdAsync(int id)
+        {
+            var customer = await _customerRepository.GetByIdAsync(id);
+
+            return customer == null ? null : ToDto(customer);
+        }
+
+        public async Task DeactivateAsync(int id)
+        {
+            var customer = await _customerRepository.GetByIdAsync(id)
+                ?? throw new Exception("Can not find customer");
+
+            customer.IsActive = false;
+
+            await _customerRepository.UpdateAsync(customer);
+        }
+
+        private static CustomerDto ToDto(Customer customer)
+        {
+            var contact = customer.ContactInfos.FirstOrDefault();
+
+            return new CustomerDto
+            {
+                Id = customer.Id,
+                FirstName = customer.FirstName,
+                LastName = customer.LastName,
+                ContactInfo = contact == null ? null : new ContactInfoDto
+                {
+                    Address = contact.Address,
+                    Email = contact.Email,
+                    Telephone = contact.Telephone
+                }
+            };
+        }
+
     }
 }
