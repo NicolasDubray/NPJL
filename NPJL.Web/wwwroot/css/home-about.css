@@ -1,0 +1,41 @@
+﻿/* Home och About – gemensam grund */
+.home-page,
+.about-page {
+    width: 90%;
+    max-width: 1200px;
+    margin: 20px 0 0 5%;
+    padding: 15px 0;
+}
+
+    /* Rubriker */
+    .home-page h1,
+    .about-page h1 {
+        margin-bottom: 12px;
+    }
+
+    /* Textstycken */
+    .home-page p,
+    .about-page p {
+        margin-bottom: 18px;
+        line-height: 1.6;
+    }
+
+/* Home – välkomstsektion */
+.home-welcome {
+    padding: 15px 0;
+}
+
+/* About – introduktion */
+.about-intro {
+    padding: 15px 0;
+}
+
+/* Anpassning för mindre skärmar */
+@media (max-width: 768px) {
+    .home-page,
+    .about-page {
+        width: 90%;
+        margin: 15px 0 0 5%;
+        padding: 10px 0;
+    }
+}
