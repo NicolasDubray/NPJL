@@ -15,7 +15,7 @@ namespace NPJL.Api.Controllers
     public class TimeReportsController : ControllerBase
     {
         
-
+        
         private readonly ITimeReportService _timeReportService;
         private readonly UserManager<ApplicationUser> _userManager;
 
@@ -119,6 +119,13 @@ namespace NPJL.Api.Controllers
             {
                 return BadRequest(ex.Message);
             }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new
+                {
+                    message = ex.Message
+                });
+            }
         }
 
         // Administratörer kan registrera tid åt valfri anställd.
@@ -139,6 +146,13 @@ namespace NPJL.Api.Controllers
             catch (ArgumentException ex)
             {
                 return BadRequest(ex.Message);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new
+                {
+                    message = ex.Message
+                });
             }
         }
         
@@ -232,9 +246,12 @@ namespace NPJL.Api.Controllers
             {
                 return BadRequest(ex.Message);
             }
-            catch (KeyNotFoundException)
+            catch (KeyNotFoundException ex)
             {
-                return NotFound();
+                return NotFound(new
+                {
+                    message = ex.Message
+                });
             }
             catch (UnauthorizedAccessException)
             {
