@@ -103,11 +103,22 @@ namespace NPJL.Application.Services
 
             // Kontrollerar att bokningens ID är giltigt.
             // Kontroll av att bokningen existerar tillkommer senare.
+            // Kontrollerar att bokningens ID är giltigt.
             if (request.BookingId <= 0)
             {
                 throw new ArgumentException(
                     "Invalid booking ID.",
                     nameof(request.BookingId));
+            }
+
+            // Kontrollerar att bokningen existerar.
+            var bookingExists = await _timeReportRepository
+                .BookingExistsAsync(request.BookingId);
+
+            if (!bookingExists)
+            {
+                throw new KeyNotFoundException(
+                    $"The booking with ID {request.BookingId} does not exist.");
             }
 
             // Sluttiden måste vara efter starttiden.
@@ -116,7 +127,7 @@ namespace NPJL.Application.Services
                 throw new ArgumentException(
                     "End time must be later than start time.");
             }
-
+            
             // Beräknar hela tidsintervallet i minuter.
             var totalMinutes = (request.EndTime - request.StartTime).TotalMinutes;
 
@@ -182,9 +193,22 @@ namespace NPJL.Application.Services
 
             // Kontrollerar boknings-ID.
             // Kontroll av att bokningen existerar tillkommer senare.
+            // Kontrollerar att bokningens ID är giltigt.
             if (request.BookingId <= 0)
             {
-                throw new ArgumentException("Invalid booking ID.");
+                throw new ArgumentException(
+                    "Invalid booking ID.",
+                    nameof(request.BookingId));
+            }
+
+            // Kontrollerar att bokningen existerar.
+            var bookingExists = await _timeReportRepository
+                .BookingExistsAsync(request.BookingId);
+
+            if (!bookingExists)
+            {
+                throw new KeyNotFoundException(
+                    $"Bokningen med ID {request.BookingId} finns inte.");
             }
 
             // Kontrollerar tidsintervallet.
@@ -247,9 +271,11 @@ namespace NPJL.Application.Services
             await _timeReportRepository.DeleteAsync(timeReportId);
             await _timeReportRepository.SaveChangesAsync();
         }
+        // Kontrollerar om en bokning existerar.
+        
 
 
 
-
+        
     }
 }

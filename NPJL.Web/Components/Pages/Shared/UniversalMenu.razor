@@ -17,7 +17,7 @@
              @onclick="CloseAdminMenu">
         </div>
     }
-
+    
     <!-- Hamburgerknapp för mobil -->
     <button class="menu-toggle"
             @onclick="ToggleMenu"
@@ -55,7 +55,6 @@
                      auth.User.IsInRole("Administrator"))
                 {
                     <a href="/my-profile" @onclick="CloseMenu">My Profile</a>
-                    <a href="/customers" @onclick="CloseMenu">Customers</a>
                     <a href="#" @onclick:preventDefault="true">Assigned orders</a>
                 }
 
