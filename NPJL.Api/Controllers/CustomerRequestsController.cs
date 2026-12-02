@@ -7,6 +7,7 @@ using System.Security.Claims;
 using NPJL.Infrastructure.Identity;
 using NPJL.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using NPJL.Domain.Enums;
 
 namespace NPJL.Api.Controllers;
 

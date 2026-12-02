@@ -92,6 +92,22 @@ namespace NPJL.Infrastructure.Repositories
         }
 
         // Sparar ändringar i databasen.
+        //public async Task SaveChangesAsync()
+        //{
+        //    try
+        //    {
+        //        await context.SaveChangesAsync();
+        //    }
+        //    catch (DbUpdateException ex)
+        //    {
+        //        Console.WriteLine(
+        //            $"Database error: {ex.GetBaseException().Message}");
+
+        //        throw;
+        //    }
+        //}
+        // Sparar ändringar i databasen.
+        // Sparar ändringar i databasen.
         public async Task SaveChangesAsync()
         {
             try
@@ -100,11 +116,40 @@ namespace NPJL.Infrastructure.Repositories
             }
             catch (DbUpdateException ex)
             {
-                Console.WriteLine(
-                    $"Database error: {ex.InnerException?.Message}");
+                var errorMessage = new System.Text.StringBuilder();
 
-                throw;
+                errorMessage.AppendLine("DATABASE UPDATE FAILED");
+                errorMessage.AppendLine();
+
+                errorMessage.AppendLine("Original error:");
+                errorMessage.AppendLine(ex.Message);
+                errorMessage.AppendLine();
+
+                errorMessage.AppendLine("Root cause:");
+                errorMessage.AppendLine(ex.GetBaseException().Message);
+                errorMessage.AppendLine();
+
+                errorMessage.AppendLine("Affected entities:");
+
+                foreach (var entry in ex.Entries)
+                {
+                    errorMessage.AppendLine(
+                        $"Entity: {entry.Entity.GetType().Name}");
+
+                    errorMessage.AppendLine(
+                        $"State: {entry.State}");
+                }
+
+                throw new InvalidOperationException(
+                    errorMessage.ToString(), ex);
             }
+
+        }
+        // Kontrollerar om en bokning existerar.
+        public async Task<bool> BookingExistsAsync(int bookingId)
+        {
+            return await context.Bookings
+                .AnyAsync(b => b.Id == bookingId);
         }
     }
 }

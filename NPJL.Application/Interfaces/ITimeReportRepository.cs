@@ -21,7 +21,8 @@ namespace NPJL.Application.Interfaces
             int employeeId,
             DateTime startDate,
             DateTime endDate);
-
+        // Kontrollerar om en bokning existerar.
+        Task<bool> BookingExistsAsync(int bookingId);
         // Sparar ändringar i databasen.
         Task SaveChangesAsync();
     }
