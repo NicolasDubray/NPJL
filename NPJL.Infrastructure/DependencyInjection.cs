@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NPJL.Application.Interfaces;
-using NPJL.Application.Services;
 using NPJL.Infrastructure.Identity;
 using NPJL.Infrastructure.Persistence;
 using NPJL.Infrastructure.Repositories;

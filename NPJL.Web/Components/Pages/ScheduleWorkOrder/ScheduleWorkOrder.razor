@@ -1,0 +1,112 @@
+﻿@page "/schedule"
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using NPJL.Application.DTOs.Bookings
+@using NPJL.Web.Models
+
+<PageTitle>Scheduling</PageTitle>
+
+<AuthorizeView Roles="Employee,Administrator" Context="authContext">
+    <Authorized Context="authorizedContext">
+        @if(!string.IsNullOrEmpty(ErrorMessage))
+        {
+            <p>@ErrorMessage</p>
+        }
+
+        <WorkOrderCustomerSelectionStep CustomerId="@Model.CustomerId" OnCustomerSelected="HandleCustomerSelected" />
+
+        <WorkOrderSchedulingStep OnPreviewCalendarEventsChanged="HandlePreviewCalendarEventsChanged" />
+
+        <WorkOrderEmployeeSelectionStep OnEmployeesSelected="HandleEmployeesSelected" />
+        <button @onclick="ConfirmScheduledAssignments">Assign to calendar events</button>
+
+        <EditForm EditContext="@EditContext" FormName="ScheduleWorkOrder" OnValidSubmit="@HandleSubmitAsync">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            <label for="bookingTitle" class="form-label fs-5 fw-semibold">Titel</label>
+            <InputText @bind-value="@Model.Title" />
+            <ValidationMessage For="@(() => Model.Title)" />
+            <button type="submit" class="btn btn-primary">
+                Confirm schedule
+            </button>
+        </EditForm>
+    </Authorized>
+
+    <NotAuthorized>
+        <div>
+            <h1>
+                Access denied
+            </h1>
+            <p>
+                You need employee or administrator privileges to perform scheduling.
+            </p>
+        </div>
+    </NotAuthorized>
+
+    <Authorizing>
+        <div>
+            <p class="status-message">Checking permissions...</p>
+        </div>
+    </Authorizing>
+</AuthorizeView>
+
+@code {
+    private List<SelectedEmployee> selectedEmployees = new();
+    private List<CalendarEvent> previewCalendarEvents = new();
+    private List<CreateScheduledAssignmentDto> confirmedScheduledAssignments = new();
+
+    private async Task HandleSubmitAsync()
+    {
+        try
+        {
+            var bookingDto = await BookingApiService.Create(Model);
+        }
+        catch (HttpRequestException ex)
+        {
+            if (ex.StatusCode is System.Net.HttpStatusCode.NotFound)
+            {
+                ErrorMessage = "The scheduling could not be created; the customer was not found.";
+            }
+            else
+            {
+                ErrorMessage = "The scheduling could not be created.";
+            }
+        }
+    }
+
+    private void HandleCustomerSelected(int? customerId)
+    {
+        Model.CustomerId = customerId;
+    }
+
+    private void HandleEmployeesSelected(List<SelectedEmployee> employees)
+    {
+        selectedEmployees = employees;
+    }
+
+    private void HandlePreviewCalendarEventsChanged(List<CalendarEvent> events)
+    {
+        previewCalendarEvents = events;
+    }
+
+    private void ConfirmScheduledAssignments()
+    {
+        confirmedScheduledAssignments.Clear();
+
+        foreach (var calendarEvent in previewCalendarEvents)
+        {
+            foreach (var employee in selectedEmployees)
+            {
+                confirmedScheduledAssignments.Add(new CreateScheduledAssignmentDto
+                {
+                    Date = DateOnly.FromDateTime(calendarEvent.Start),
+                    Start = TimeOnly.FromDateTime(calendarEvent.Start),
+                    End = TimeOnly.FromDateTime(calendarEvent.End),
+                    EmployeeId = employee.Id
+                });
+            }
+        }
+
+        Model.ScheduledAssignments = confirmedScheduledAssignments.ToList();
+    }
+}

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using NPJL.Application;
 using NPJL.Infrastructure;
+using NPJL.Infrastructure.Seed;
 using NPJL.Infrastructure.Identity;
 using System.Text;
 
@@ -56,10 +57,10 @@ builder.Services
 var app = builder.Build();
 
 // Kör den nya utvecklingsseedningen.
-//if (app.Environment.IsDevelopment())
-//{
-//    await DevelopmentSeed.SeedAsync(app.Services);
-//}
+if (app.Environment.IsDevelopment())
+{
+    await DevelopmentSeed.SeedAsync(app.Services);
+}
 
 using (var scope = app.Services.CreateScope())
 {

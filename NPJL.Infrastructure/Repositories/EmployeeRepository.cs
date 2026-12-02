@@ -1,7 +1,4 @@
 ﻿using NPJL.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using Microsoft.EntityFrameworkCore;
 using NPJL.Application.Interfaces;
 using NPJL.Infrastructure.Persistence;
@@ -98,6 +95,24 @@ namespace NPJL.Infrastructure.Repositories
         public async Task SaveChangesAsync()
         {
             await _context.SaveChangesAsync();
+        }
+
+        public async Task<IReadOnlyList<Employee>> SearchEmployeesAsync(string[] splitQueryParts)
+        {
+            IQueryable<Employee> matchingEmployees = _context.Employees;
+            foreach (var splitQueryPart in splitQueryParts)
+            {
+                matchingEmployees = matchingEmployees
+                    .Where(e =>
+                        e.IsActive && 
+                        (e.ContactInfos.Any(i => i.Email.Contains(splitQueryPart)) ||
+                        e.FirstName.Contains(splitQueryPart) ||
+                        e.LastName.Contains(splitQueryPart))
+                    )
+                    .Include(e => e.ContactInfos);
+            }
+
+            return await matchingEmployees.ToListAsync();
         }
     }
 }

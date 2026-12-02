@@ -75,11 +75,12 @@
                                                 <tr><th>Order</th><th>Start</th><th>End</th><th>Status</th></tr>
                                             </thead>
                                             <tbody>
+                                            @*  TODO: FIX START AND END TIME DISPLAY
                                                 @foreach (var b in OngoingOrders)
                                                 {
                                                     <tr><td>@b.Id</td><td>@b.StartTime</td>
                                                         <td>@b.EndTime</td><td>@b.Status</td></tr>
-                                                }
+                                                } *@
                                             </tbody>
                                         </table>
                                     }
@@ -101,11 +102,12 @@
                                                     <th>End</th><th>Status</th></tr>
                                             </thead>
                                             <tbody>
+                                            @*  TODO: FIX START AND END TIME DISPLAY
                                                 @foreach (var b in FinishedOrders)
                                                 {
                                                     <tr><td>@b.Id</td><td>@b.StartTime</td
                                                     ><td>@b.EndTime</td><td>@b.Status</td></tr>
-                                                }
+                                                } *@
                                             </tbody>
                                         </table>
                                     }
@@ -163,12 +165,12 @@
 
     private List<BookingDto> OngoingOrders => bookings
         .Where(b => b.Status == "Received" || b.Status == "InProgress")
-        .OrderByDescending(b => b.StartTime)
+        //.OrderByDescending(b => b.StartTime) // TODO: FIX START AND END TIME.
         .ToList();
 
     private List<BookingDto> FinishedOrders => bookings
         .Where(b => b.Status == "Finished")
-        .OrderByDescending(b => b.StartTime)
+        //.OrderByDescending(b => b.StartTime) // TODO: FIX START AND END TIME.
         .ToList();
 
     protected override async Task OnParametersSetAsync()

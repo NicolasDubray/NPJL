@@ -13,8 +13,19 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
+	    <PrivateAssets>all</PrivateAssets>
+	    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+	  </PackageReference>
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\NPJL.Application\NPJL.Application.csproj" />
 		<ProjectReference Include="..\NPJL.Infrastructure\NPJL.Infrastructure.csproj" />
 	</ItemGroup>
+
+	<Target Name="BuildCalendarBundle" BeforeTargets="Build" Inputs="wwwroot\js\calendar.js;package.json;package-lock.json" Outputs="wwwroot\js\calendar.bundle.js;wwwroot\js\calendar.bundle.css">
+		<Exec Command="npm.cmd run build:calendar" WorkingDirectory="$(ProjectDir)" />
+	</Target>
 
 </Project>

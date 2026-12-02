@@ -13,23 +13,14 @@ namespace NPJL.Infrastructure.Persistence.Configurations
         public void Configure(EntityTypeBuilder<Booking> builder)
         {
             // Tabellnamn och kontroll av bokningens tider
-            builder.ToTable("Bookings", table =>
-            {
-                table.HasCheckConstraint(
-                    "CK_Bookings_EndTime",
-                    "[EndTime] > [StartTime]");
-            });
+            builder.ToTable("Bookings");
 
             // Primärnyckel
             builder.HasKey(b => b.Id);
 
-            // Bokningstider
-            builder.Property(b => b.StartTime)
-                .HasColumnType("datetime2")
-                .IsRequired();
-
-            builder.Property(b => b.EndTime)
-                .HasColumnType("datetime2")
+            // Boknings titel
+            builder.Property(b => b.Title)
+                .HasMaxLength(100)
                 .IsRequired();
 
             // Bokningens status

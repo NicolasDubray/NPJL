@@ -30,6 +30,7 @@ builder.Services.AddScoped<TimeReportApiService>();
 builder.Services.AddScoped<SalaryApiService>();
 builder.Services.AddScoped<CustomerRequestApiService>();
 builder.Services.AddScoped<BookingApiService>();
+builder.Services.AddScoped<CustomerApiService>();
 
 // Registrerar gemensamma skatteinställningar.
 builder.Services.Configure<TaxSettings>(

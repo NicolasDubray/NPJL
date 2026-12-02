@@ -1,0 +1,104 @@
+﻿@using NPJL.Web.Components.Pages.ScheduleWorkOrder.Calendar
+@using NPJL.Web.Models
+@using NPJL.Application.DTOs.Bookings
+@using NPJL.Application.Scheduling
+
+<h3>WorkOrderScheduling</h3>
+
+@code {
+    [Parameter]
+    public EventCallback<List<CalendarEvent>> OnPreviewCalendarEventsChanged { get; set; }
+
+    private List<CalendarEvent> previewCalendarEvents = new();
+    private int numPreviewCalendarEventsAdded = 0;
+
+    private List<CreateScheduledAssignmentDto> confirmedScheduledAssignments = new();
+
+    private Dictionary<DateOnly, List<int>> eventIdsBySelectedDate = new();
+
+    public async Task HandleDatesSelected(List<string> dates)
+    {
+        foreach (var date in dates)
+        {
+            DateOnly dateOnly = DateOnly.Parse(date);
+
+            bool test = eventIdsBySelectedDate.TryGetValue(dateOnly, out var eventIds);
+
+            if (test && eventIds is not null)
+            {
+                if (eventIds.Count == 0)
+                {
+                    DateOnly day = DateOnly.Parse(date);
+
+                    CalendarEvent morningEvent = new();
+                    morningEvent.Id = numPreviewCalendarEventsAdded;
+                    morningEvent.Title = "Morning pass";
+                    morningEvent.Start = new DateTime(day, DefaultWorkingHours.MorningStart);
+                    morningEvent.End = new DateTime(day, DefaultWorkingHours.MorningEnd);
+                    ++numPreviewCalendarEventsAdded;
+
+                    previewCalendarEvents.Add(morningEvent);
+                    eventIds.Add(morningEvent.Id);
+
+                    CalendarEvent afternoonEvent = new();
+                    afternoonEvent.Id = numPreviewCalendarEventsAdded;
+                    afternoonEvent.Title = "Afternoon pass";
+                    afternoonEvent.Start = new DateTime(day, DefaultWorkingHours.AfternoonStart);
+                    afternoonEvent.End = new DateTime(day, DefaultWorkingHours.AfternoonEnd);
+                    ++numPreviewCalendarEventsAdded;
+
+                    previewCalendarEvents.Add(afternoonEvent);
+                    eventIds.Add(afternoonEvent.Id);
+                }
+            }
+            else
+            {
+                List<int> newEventIdsList = new();
+
+                DateOnly day = DateOnly.Parse(date);
+
+                CalendarEvent morningEvent = new();
+                morningEvent.Id = numPreviewCalendarEventsAdded;
+                morningEvent.Title = "Morning pass";
+                morningEvent.Start = new DateTime(day, DefaultWorkingHours.MorningStart);
+                morningEvent.End = new DateTime(day, DefaultWorkingHours.MorningEnd);
+                ++numPreviewCalendarEventsAdded;
+
+                previewCalendarEvents.Add(morningEvent);
+                newEventIdsList.Add(morningEvent.Id);
+
+                CalendarEvent afternoonEvent = new();
+                afternoonEvent.Id = numPreviewCalendarEventsAdded;
+                afternoonEvent.Title = "Afternoon pass";
+                afternoonEvent.Start = new DateTime(day, DefaultWorkingHours.AfternoonStart);
+                afternoonEvent.End = new DateTime(day, DefaultWorkingHours.AfternoonEnd);
+                ++numPreviewCalendarEventsAdded;
+
+                previewCalendarEvents.Add(afternoonEvent);
+                newEventIdsList.Add(afternoonEvent.Id);
+
+                eventIdsBySelectedDate.Add(dateOnly, newEventIdsList);
+            }
+        }
+
+        await OnPreviewCalendarEventsChanged.InvokeAsync(previewCalendarEvents);
+    }
+
+    public async Task HandleEventsMoved(List<CalendarEvent> movedEvents)
+    {
+        foreach (var movedEvent in movedEvents)
+        {
+            var matchingPreviewEvent = previewCalendarEvents.FirstOrDefault(e => e.Id == movedEvent.Id);
+
+            if (matchingPreviewEvent is not null)
+            {
+                previewCalendarEvents.Remove(matchingPreviewEvent);
+                previewCalendarEvents.Add(movedEvent);
+            }            
+        }
+
+        await OnPreviewCalendarEventsChanged.InvokeAsync(previewCalendarEvents);
+    }
+}
+
+<Calendar OnDatesSelected="HandleDatesSelected" OnEventsMoved="HandleEventsMoved" Events="previewCalendarEvents" />

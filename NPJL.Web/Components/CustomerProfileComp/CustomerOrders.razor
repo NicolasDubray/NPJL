@@ -2,7 +2,6 @@
 @rendermode InteractiveServer
 @using NPJL.Application.DTOs.Bookings
 @using NPJL.Application.DTOs.Customers
-@using NPJL.Application.Services
 @using NPJL.Domain.Enums
 @using NPJL.Web.Services
 
@@ -35,12 +34,12 @@
                             </thead>
                             <tbody>
                                 @foreach (var b in bookings.Where(b => b.Status == "Received" || b.Status == "InProgress")
-                                    .OrderByDescending(b => b.StartTime))
+                                    .OrderByDescending(b => b.ScheduledAssignments.Min(a => a.Date.ToDateTime(a.Start))))
                                 {
                                     <tr>
                                         <td>@b.Id</td>
-                                        <td>@b.StartTime</td>
-                                        <td>@b.EndTime</td>
+                                        <td>@b.ScheduledAssignments.Min(a => a.Date.ToDateTime(a.Start))</td>
+                                        <td>@b.ScheduledAssignments.Max(a => a.Date.ToDateTime(a.End))</td>
                                         <td>@b.Status</td>
                                         <td><button class="btn btn-sm btn-outline-secondary" @onclick="() => selectedBookingId = b.Id">Request</button></td>
                                     </tr>
@@ -59,12 +58,12 @@
                             </thead>
                             <tbody>
                                 @foreach (var b in bookings.Where(b => b.Status == "Finished")
-                                    .OrderByDescending(b => b.StartTime))
+                                    .OrderByDescending(b => b.ScheduledAssignments.Min(a => a.Date.ToDateTime(a.Start))))
                                 {
                                     <tr>
                                         <td>@b.Id</td>
-                                        <td>@b.StartTime</td>
-                                        <td>@b.EndTime</td>
+                                        <td>@b.ScheduledAssignments.Min(a => a.Date.ToDateTime(a.Start))</td>
+                                        <td>@b.ScheduledAssignments.Max(a => a.Date.ToDateTime(a.End))</td>
                                         <td>@b.Status</td>
                                     </tr>
                                 }

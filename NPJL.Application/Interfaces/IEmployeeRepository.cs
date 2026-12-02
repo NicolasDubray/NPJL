@@ -1,8 +1,4 @@
-﻿using NPJL.Application.DTOs.Employees;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using NPJL.Domain.Entities;
+﻿using NPJL.Domain.Entities;
 
 namespace NPJL.Application.Interfaces
 {
@@ -20,5 +16,7 @@ namespace NPJL.Application.Interfaces
         Task<Employee?> GetWithDetailsByIdAsync(int id);
         // Sparar genomförda ändringar i databasen.
         Task SaveChangesAsync();
+
+        Task<IReadOnlyList<Employee>> SearchEmployeesAsync(string[] splitQueryParts);
     }
 }

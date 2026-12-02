@@ -1,9 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using NPJL.Application.Interfaces;
 using NPJL.Application.Services;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace NPJL.Application
 {
@@ -19,7 +16,7 @@ namespace NPJL.Application
             services.AddScoped<CustomerService>();
 
             // Booking
-            services.AddScoped<BookingService>();
+            services.AddScoped<IBookingService, BookingService>();
 
             // ContactInfo
             services.AddScoped<ContactInfoService>();

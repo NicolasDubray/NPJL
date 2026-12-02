@@ -40,6 +40,7 @@ namespace NPJL.Infrastructure.Persistence
         public DbSet<Absentism> Absentisms => Set<Absentism>();
         public DbSet<TimeReport> TimeReports => Set<TimeReport>();
         public DbSet<CustomerRequest> CustomerRequests => Set<CustomerRequest>();
+        public DbSet<ScheduledAssignment> ScheduledAssignments => Set<ScheduledAssignment>();
 
         // Kopplingstabeller
         public DbSet<BookingService> BookingServices => Set<BookingService>();

@@ -43,12 +43,18 @@ namespace NPJL.Infrastructure.Seed
 
             // 7. Customers
             await SeedCustomersAsync(context);
-            
+
             // 8. Customer contact and payment details
             await SeedCustomerContactAndPaymentDetailsAsync(context);
 
             // 9. Customer Identity accounts
             await SeedCustomerIdentityAsync(context, userManager);
+
+            // 10. Bookings
+            await SeedBookingsAsync(context);
+
+            // 11. Scheduled assignments
+            await SeedScheduledAssignmentsAsync(context);
         }
 
         private static async Task SeedRolesAsync(
@@ -520,9 +526,6 @@ namespace NPJL.Infrastructure.Seed
         {
             var customers = new List<Customer>
     {
-
-                // Bookings will be seeded separately.
-// Placeholder for Niko's booking implementation.
         // Demo customer 1
         new()
         {
@@ -811,7 +814,177 @@ namespace NPJL.Infrastructure.Seed
             }
         }
 
+        private static async Task SeedBookingsAsync(ApplicationDbContext context)
+        {
+            var bookingData = new List<(
+                string FirstName,
+                string LastName,
+                string Title)>
+            {
+                ("Anita", "Skog", "Customer Management System"),
+                ("Göran", "Rost", "E-commerce Platform"),
+                ("Lars", "Nyberg", "Company Website and Booking System")
+            };
 
+            foreach (var data in bookingData)
+            {
+                var customer = await context.Customers.FirstOrDefaultAsync(c =>
+                    c.FirstName == data.FirstName &&
+                    c.LastName == data.LastName);
 
+                if (customer == null)
+                {
+                    throw new InvalidOperationException(
+                        $"Customer {data.FirstName} {data.LastName} was not found.");
+                }
+
+                var exists = await context.Bookings.AnyAsync(b =>
+                    b.CustomerId == customer.Id &&
+                    b.Title == data.Title);
+
+                if (exists)
+                {
+                    continue;
+                }
+
+                context.Bookings.Add(new Booking
+                {
+                    CustomerId = customer.Id,
+                    Title = data.Title,
+                    Status = BookingStatus.Received
+                });
+            }
+
+            await context.SaveChangesAsync();
+        }
+
+        private static async Task SeedScheduledAssignmentsAsync(
+            ApplicationDbContext context)
+        {
+            var bookingData = new List<(
+                string FirstName,
+                string LastName,
+                string BookingTitle,
+                int Weeks)>
+            {
+                ("Anita", "Skog", "Customer Management System", 1),
+                ("Göran", "Rost", "E-commerce Platform", 2),
+                ("Lars", "Nyberg", "Company Website and Booking System", 3)
+            };
+
+            var employees = await context.Employees
+                .OrderBy(e => e.Id)
+                .ToListAsync();
+
+            if (employees.Count == 0)
+            {
+                throw new InvalidOperationException(
+                    "No employees were found for scheduled assignments.");
+            }
+
+            // Start on the next Monday (or today if today is Monday).
+            var currentDate = DateOnly.FromDateTime(DateTime.Today);
+
+            int daysUntilMonday =
+                ((int)DayOfWeek.Monday - (int)currentDate.DayOfWeek + 7) % 7;
+
+            currentDate = currentDate.AddDays(daysUntilMonday);
+
+            var shifts = new List<(TimeOnly Start, TimeOnly End)>
+            {
+                (new TimeOnly(8, 0), new TimeOnly(12, 0)),
+                (new TimeOnly(13, 0), new TimeOnly(17, 0))
+            };
+
+            // Load existing assignments to avoid duplicates.
+            var existingAssignments = await context.ScheduledAssignments
+                .Select(a => new
+                {
+                    a.BookingId,
+                    a.EmployeeId,
+                    a.Date,
+                    a.Start,
+                    a.End
+                })
+                .ToListAsync();
+
+            var existingKeys = existingAssignments
+                .Select(a => (
+                    a.BookingId,
+                    a.EmployeeId,
+                    a.Date,
+                    a.Start,
+                    a.End))
+                .ToHashSet();
+
+            foreach (var data in bookingData)
+            {
+                var customer = await context.Customers.FirstOrDefaultAsync(c =>
+                    c.FirstName == data.FirstName &&
+                    c.LastName == data.LastName);
+
+                if (customer == null)
+                {
+                    throw new InvalidOperationException(
+                        $"Customer {data.FirstName} {data.LastName} was not found.");
+                }
+
+                var booking = await context.Bookings.FirstOrDefaultAsync(b =>
+                    b.CustomerId == customer.Id &&
+                    b.Title == data.BookingTitle);
+
+                if (booking == null)
+                {
+                    throw new InvalidOperationException(
+                        $"Booking '{data.BookingTitle}' was not found.");
+                }
+
+                // Five weekdays per week, with two shifts per day.
+                int workingDays = data.Weeks * 5;
+
+                for (int day = 0; day < workingDays; day++)
+                {
+                    // Skip Saturday and Sunday.
+                    while (currentDate.DayOfWeek == DayOfWeek.Saturday ||
+                           currentDate.DayOfWeek == DayOfWeek.Sunday)
+                    {
+                        currentDate = currentDate.AddDays(1);
+                    }
+
+                    foreach (var shift in shifts)
+                    {
+                        // Assign every employee to each shift.
+                        foreach (var employee in employees)
+                        {
+                            var key = (
+                                booking.Id,
+                                employee.Id,
+                                currentDate,
+                                shift.Start,
+                                shift.End);
+
+                            if (!existingKeys.Add(key))
+                            {
+                                continue;
+                            }
+
+                            context.ScheduledAssignments.Add(
+                                new ScheduledAssignment
+                                {
+                                    BookingId = booking.Id,
+                                    EmployeeId = employee.Id,
+                                    Date = currentDate,
+                                    Start = shift.Start,
+                                    End = shift.End
+                                });
+                        }
+                    }
+
+                    currentDate = currentDate.AddDays(1);
+                }
+            }
+
+            await context.SaveChangesAsync();
+        }
     }
 }

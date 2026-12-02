@@ -1,0 +1,20 @@
+::deep .selected-day {
+    background-color: color-mix(in srgb, var(--col-background-selected) 20%, transparent);
+    position: relative;
+}
+
+::deep .selected-day::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px dashed var(--col-border-selected);
+    pointer-events: none;
+}
+
+::deep .set-day {
+    background-color: color-mix(in srgb, var(--col-set) 20%, transparent);
+}
+
+::deep .selected-day.set-day {
+    background-color: color-mix(in srgb, var(--col-set) 20%, color-mix(in srgb, var(--col-background-selected) 20%, transparent));
+}

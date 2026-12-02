@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
+﻿
 
 namespace NPJL.Domain.Entities
 {
@@ -37,6 +34,9 @@ namespace NPJL.Domain.Entities
 
         public ICollection<TeamEmployee> TeamEmployees { get; set; }
             = new List<TeamEmployee>();
+
+        public ICollection<ScheduledAssignment> ScheduledAssignments { get; set; }
+            = new List<ScheduledAssignment>();
 
         // Löneuppgifter
         public ICollection<Salary> Salaries { get; set; }

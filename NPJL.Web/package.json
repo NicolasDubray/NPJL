@@ -1,0 +1,24 @@
+{
+  "name": "npjl.web",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:calendar": "esbuild wwwroot/js/calendar.js --bundle --outfile=wwwroot/js/calendar.bundle.js --format=esm"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "fullcalendar": "^7.1.5",
+    "temporal-polyfill": "^1.0.8"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

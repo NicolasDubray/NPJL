@@ -26,6 +26,16 @@ namespace NPJL.Infrastructure.Persistence
             var customerId = user.CustomerId.Value;
             var now = DateTime.UtcNow;
 
+            var employee = await context.Employees
+                .FirstOrDefaultAsync(e => e.SSN == "TEST-EMP-0001");
+
+            if (employee == null)
+            {
+                return;
+            }
+
+            var employeeId = employee.Id;
+
             var basic = new Service { Type = "Basic package", Cost = 1000m };
             var standard = new Service { Type = "Standard package", Cost = 2500m };
             var premium = new Service { Type = "Premium package", Cost = 5000m };
@@ -45,8 +55,16 @@ namespace NPJL.Infrastructure.Persistence
             var received = new Booking
             {
                 CustomerId = customerId,
-                StartTime = now.AddDays(10),
-                EndTime = now.AddDays(10).AddHours(4),
+                ScheduledAssignments =
+                {
+                    new ScheduledAssignment
+                    {
+                        EmployeeId = employeeId,
+                        Date = DateOnly.FromDateTime(now.AddDays(10)),
+                        Start = new TimeOnly(8, 0),
+                        End = new TimeOnly(12, 0)
+                    }
+                },
                 Status = BookingStatus.Received
             };
             received.BookingServices.Add(new BookingService { Service = basic, PriceAtBooking = 1000m });
@@ -54,8 +72,14 @@ namespace NPJL.Infrastructure.Persistence
             var inProgress = new Booking
             {
                 CustomerId = customerId,
-                StartTime = now.AddDays(-1),
-                EndTime = now.AddDays(3),
+                ScheduledAssignments =
+                {
+                    new ScheduledAssignment { EmployeeId = employeeId, Date = DateOnly.FromDateTime(now.AddDays(-1)), Start = new TimeOnly(8, 0), End = new TimeOnly(16, 0) },
+                    new ScheduledAssignment { EmployeeId = employeeId, Date = DateOnly.FromDateTime(now), Start = new TimeOnly(8, 0), End = new TimeOnly(16, 0) },
+                    new ScheduledAssignment { EmployeeId = employeeId, Date = DateOnly.FromDateTime(now.AddDays(1)), Start = new TimeOnly(8, 0), End = new TimeOnly(16, 0) },
+                    new ScheduledAssignment { EmployeeId = employeeId, Date = DateOnly.FromDateTime(now.AddDays(2)), Start = new TimeOnly(8, 0), End = new TimeOnly(16, 0) },
+                    new ScheduledAssignment { EmployeeId = employeeId, Date = DateOnly.FromDateTime(now.AddDays(3)), Start = new TimeOnly(8, 0), End = new TimeOnly(16, 0) }
+                },
                 Status = BookingStatus.InProgress
             };
             inProgress.BookingServices.Add(new BookingService { Service = standard, PriceAtBooking = 2500m });
@@ -63,8 +87,12 @@ namespace NPJL.Infrastructure.Persistence
             var finishedOne = new Booking
             {
                 CustomerId = customerId,
-                StartTime = now.AddDays(-30),
-                EndTime = now.AddDays(-28),
+                ScheduledAssignments =
+                {
+                    new ScheduledAssignment { EmployeeId = employeeId, Date = DateOnly.FromDateTime(now.AddDays(-30)), Start = new TimeOnly(8, 0), End = new TimeOnly(16, 0) },
+                    new ScheduledAssignment { EmployeeId = employeeId, Date = DateOnly.FromDateTime(now.AddDays(-29)), Start = new TimeOnly(8, 0), End = new TimeOnly(16, 0) },
+                    new ScheduledAssignment { EmployeeId = employeeId, Date = DateOnly.FromDateTime(now.AddDays(-28)), Start = new TimeOnly(8, 0), End = new TimeOnly(16, 0) }
+                },
                 Status = BookingStatus.Finished
             };
             finishedOne.BookingServices.Add(new BookingService { Service = premium, PriceAtBooking = 5000m });
@@ -73,8 +101,11 @@ namespace NPJL.Infrastructure.Persistence
             var finishedTwo = new Booking
             {
                 CustomerId = customerId,
-                StartTime = now.AddDays(-60),
-                EndTime = now.AddDays(-59),
+                ScheduledAssignments =
+                {
+                    new ScheduledAssignment { EmployeeId = employeeId, Date = DateOnly.FromDateTime(now.AddDays(-60)), Start = new TimeOnly(8, 0), End = new TimeOnly(16, 0) },
+                    new ScheduledAssignment { EmployeeId = employeeId, Date = DateOnly.FromDateTime(now.AddDays(-59)), Start = new TimeOnly(8, 0), End = new TimeOnly(16, 0) }
+                },
                 Status = BookingStatus.Finished
             };
             finishedTwo.BookingServices.Add(new BookingService { Service = standard, PriceAtBooking = 2400m });
@@ -82,8 +113,11 @@ namespace NPJL.Infrastructure.Persistence
             var finishedThree = new Booking
             {
                 CustomerId = customerId,
-                StartTime = now.AddDays(-5),
-                EndTime = now.AddDays(-4),
+                ScheduledAssignments =
+                {
+                    new ScheduledAssignment { EmployeeId = employeeId, Date = DateOnly.FromDateTime(now.AddDays(-5)), Start = new TimeOnly(8, 0), End = new TimeOnly(16, 0) },
+                    new ScheduledAssignment { EmployeeId = employeeId, Date = DateOnly.FromDateTime(now.AddDays(-4)), Start = new TimeOnly(8, 0), End = new TimeOnly(16, 0) }
+                },
                 Status = BookingStatus.Finished
             };
             finishedThree.BookingServices.Add(new BookingService { Service = basic, PriceAtBooking = 900m });

@@ -10,6 +10,16 @@ namespace NPJL.Infrastructure.Repositories
     {
         public async Task<IReadOnlyList<Booking>> GetByCustomerIdAsync(int customerId)
             => await Context.Bookings
-                .Where(b => b.CustomerId == customerId).ToListAsync();
+                .Include(b => b.ScheduledAssignments)
+                .Where(b => b.CustomerId == customerId)
+                .ToListAsync();
+
+        public async Task<Booking?> GetByIdWithScheduledAssignmentsAsync(int id)
+            => await Context.Bookings
+                .Include(b => b.ScheduledAssignments)
+                .FirstOrDefaultAsync(b => b.Id == id);
+
+        public Task SaveChangesAsync()
+            => Context.SaveChangesAsync();
     }
 }

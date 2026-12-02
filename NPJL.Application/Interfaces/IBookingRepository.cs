@@ -7,6 +7,8 @@ namespace NPJL.Application.Interfaces
     public interface IBookingRepository : IRepository<Booking>
     {
         Task<IReadOnlyList<Booking>> GetByCustomerIdAsync(int customerId);
+        Task<Booking?> GetByIdWithScheduledAssignmentsAsync(int id);
+        Task SaveChangesAsync();
     }
 }
 
