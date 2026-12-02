@@ -121,10 +121,7 @@ namespace NPJL.Api.Controllers
             }
             catch (KeyNotFoundException ex)
             {
-                return NotFound(new
-                {
-                    message = ex.Message
-                });
+                return NotFound(ex.Message);
             }
         }
 
@@ -149,10 +146,7 @@ namespace NPJL.Api.Controllers
             }
             catch (KeyNotFoundException ex)
             {
-                return NotFound(new
-                {
-                    message = ex.Message
-                });
+                return NotFound(ex.Message);
             }
         }
         
@@ -248,17 +242,14 @@ namespace NPJL.Api.Controllers
             }
             catch (KeyNotFoundException ex)
             {
-                return NotFound(new
-                {
-                    message = ex.Message
-                });
+                return NotFound(ex.Message);
             }
             catch (UnauthorizedAccessException)
             {
                 return Forbid();
             }
         }
-
+        
         // Deletes a time report.
         // Only administrators are allowed to perform this operation.
         [HttpDelete("{id:int}")]
