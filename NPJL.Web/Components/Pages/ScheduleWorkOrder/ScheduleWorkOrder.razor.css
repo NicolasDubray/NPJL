@@ -1,0 +1,177 @@
+﻿
+/* =========================================
+   Huvudlayout
+========================================= */
+
+.schedule-page {
+    width: 100%;
+    padding: 30px 7%;
+    color: #222;
+}
+
+    /* =========================================
+   Sidrubriker
+========================================= */
+
+    .schedule-page h1,
+    .schedule-page h2,
+    .schedule-page h3 {
+        color: #222;
+        font-weight: 600;
+    }
+
+    .schedule-page h1 {
+        font-size: 28px;
+        margin: 0 0 20px;
+    }
+
+    .schedule-page h3 {
+        font-size: 20px;
+        margin: 0 0 12px;
+    }
+
+/* =========================================
+   Sektioner och avstånd
+========================================= */
+
+.customer-selection-section {
+    margin-bottom: 30px;
+}
+
+.scheduling-section {
+    margin-bottom: 45px;
+}
+
+.employee-selection-section {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 12px;
+    margin-bottom: 25px;
+}
+
+/* Rubriken ska ligga ovanför sökfält och knapp */
+.schedule-page ::deep .employee-selection-section h3 {
+    display: block;
+    width: 100%;
+    flex-basis: 100%;
+    margin-bottom: 0;
+}
+
+/* =========================================
+   Knappar
+========================================= */
+
+.schedule-page button {
+    padding: 10px 18px;
+    background-color: #C5C5C5;
+    color: #222;
+    border: none;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+    .schedule-page button:hover:not(:disabled) {
+        background-color: #AEAEAE;
+        transform: scale(1.04);
+    }
+
+    .schedule-page button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+/* =========================================
+   Inmatningsfält
+========================================= */
+
+.schedule-page input {
+    padding: 10px 12px;
+    background-color: #C5C5C5;
+    color: #222;
+    border: 1px solid #AEAEAE;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+    .schedule-page input:focus {
+        background-color: #D0D0D0;
+        border-color: #777;
+    }
+
+/* =========================================
+   Etiketter och titel
+========================================= */
+
+.schedule-page label {
+    display: block;
+    margin-bottom: 4px;
+    color: #222;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+    .schedule-page label[for="bookingTitle"] {
+        margin-top: 24px;
+    }
+
+/* =========================================
+   Fel- och valideringsmeddelanden
+========================================= */
+
+.schedule-page .error-message {
+    margin-bottom: 18px;
+    padding: 15px 20px;
+    background-color: #C5C5C5;
+    border-radius: 5px;
+    color: #8B2020;
+}
+
+.schedule-page .validation-message,
+.schedule-page .validation-errors {
+    color: #8B2020;
+}
+
+/* =========================================
+   Mobilanpassning
+========================================= */
+
+@media (max-width: 768px) {
+
+    .schedule-page {
+        padding: 20px 12px;
+    }
+
+        .schedule-page h1 {
+            font-size: 24px;
+        }
+
+        .schedule-page section {
+            padding: 16px;
+        }
+
+    .customer-selection-section {
+        margin-bottom: 24px;
+    }
+
+    .scheduling-section {
+        margin-bottom: 32px;
+    }
+
+    .employee-selection-section {
+        margin-bottom: 20px;
+        column-gap: 8px;
+    }
+        
+            .schedule-page button {
+                max-width: 100%;
+            }
+        }

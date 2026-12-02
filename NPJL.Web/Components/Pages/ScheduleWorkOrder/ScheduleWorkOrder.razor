@@ -8,18 +8,30 @@
 
 <AuthorizeView Roles="Employee,Administrator" Context="authContext">
     <Authorized Context="authorizedContext">
+        <div class="schedule-page">
+        
         @if(!string.IsNullOrEmpty(ErrorMessage))
         {
             <p>@ErrorMessage</p>
         }
 
-        <WorkOrderCustomerSelectionStep CustomerId="@Model.CustomerId" OnCustomerSelected="HandleCustomerSelected" />
+            <div class="customer-selection-section">
+                <WorkOrderCustomerSelectionStep CustomerId="@Model.CustomerId"
+                                                OnCustomerSelected="HandleCustomerSelected" />
+            </div>
 
-        <WorkOrderSchedulingStep OnPreviewCalendarEventsChanged="HandlePreviewCalendarEventsChanged" />
+            <div class="scheduling-section">
+                <WorkOrderSchedulingStep OnPreviewCalendarEventsChanged="HandlePreviewCalendarEventsChanged" />
+            </div>
+            
+            <div class="employee-selection-section">
+                <WorkOrderEmployeeSelectionStep OnEmployeesSelected="HandleEmployeesSelected" />
 
-        <WorkOrderEmployeeSelectionStep OnEmployeesSelected="HandleEmployeesSelected" />
-        <button @onclick="ConfirmScheduledAssignments">Assign to calendar events</button>
-
+                <button type="button" @onclick="ConfirmScheduledAssignments">
+                    Assign to calendar events
+                </button>
+            </div>
+        
         <EditForm EditContext="@EditContext" FormName="ScheduleWorkOrder" OnValidSubmit="@HandleSubmitAsync">
             <DataAnnotationsValidator />
             <ValidationSummary />
@@ -30,6 +42,7 @@
                 Confirm schedule
             </button>
         </EditForm>
+        </div>
     </Authorized>
 
     <NotAuthorized>
@@ -88,6 +101,7 @@
     {
         previewCalendarEvents = events;
     }
+    
 
     private void ConfirmScheduledAssignments()
     {
