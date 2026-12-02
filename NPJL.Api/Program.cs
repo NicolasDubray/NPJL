@@ -55,12 +55,12 @@ builder.Services
 var app = builder.Build();
 
 // Kör den nya utvecklingsseedningen.
-if (app.Environment.IsDevelopment())
-{
-    await DevelopmentSeed.SeedAsync(app.Services);
-}
+//if (app.Environment.IsDevelopment())
+//{
+//    await DevelopmentSeed.SeedAsync(app.Services);
+//}
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 
 // Autentisering måste köras före behörighetskontroll
 app.UseAuthentication();
