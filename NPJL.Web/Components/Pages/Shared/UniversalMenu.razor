@@ -33,7 +33,7 @@
          @onclick="CloseAdminMenu">
 
         <a href="/" @onclick="CloseMenu">Home</a>
-        <a href="#Booking" @onclick="CloseMenu">Booking</a>
+        
         <a href="/about" @onclick="CloseMenu">About</a>
 
         <!-- Kontrollerar om en användare är inloggad -->
@@ -44,7 +44,8 @@
                 <!-- Kund -->
                 @if (auth.User.IsInRole("Customer"))
                 {
-                    <a href="#" @onclick:preventDefault="true">Offers</a>
+
+
                     <a href="/customerprofile" @onclick="CloseMenu">Customer Profile</a>
                     <a href="/customerOrders" @onclick="CloseMenu">Orders</a>
                     <a href="/customerInvoice" @onclick="CloseMenu">Invoices</a>
@@ -55,7 +56,7 @@
                      auth.User.IsInRole("Administrator"))
                 {
                     <a href="/my-profile" @onclick="CloseMenu">My Profile</a>
-                    <a href="#" @onclick:preventDefault="true">Assigned orders</a>
+
                 }
 
                 <!-- Administratör -->
@@ -108,32 +109,7 @@
                                    @onclick="CloseMenu">
                                     Register New Employee
                                 </a>
-                               
-                                <a href="#" @onclick:preventDefault="true">
-                                    Time Reporting
-                                </a>
-
-                                <!-- Customer management -->
-                                <a href="#" @onclick:preventDefault="true">
-                                    Customer Register
-                                </a>
                                 
-                                <!-- Bookings and sales -->
-                                <a href="#" @onclick:preventDefault="true">
-                                    Booking Management
-                                </a>
-
-                                <a href="#" @onclick:preventDefault="true">
-                                    Invoicing
-                                </a>
-
-                                <a href="#" @onclick:preventDefault="true">
-                                    Quote Requests
-                                </a>
-
-                                <a href="#" @onclick:preventDefault="true">
-                                    Orders
-                                </a>
 
                                 
                                 
@@ -142,7 +118,7 @@
 
                     </div>
                 }
-
+                
                 <!-- Konto -->
                 <span class="logged-in-user">
                     @auth.User.Identity?.Name
