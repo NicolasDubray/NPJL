@@ -1,9 +1,10 @@
 ﻿
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
-using NPJL.Infrastructure;
-using NPJL.Infrastructure.Seed;
 using NPJL.Application;
+using NPJL.Infrastructure;
+using NPJL.Infrastructure.Identity;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -60,7 +61,14 @@ var app = builder.Build();
 //    await DevelopmentSeed.SeedAsync(app.Services);
 //}
 
-//app.UseHttpsRedirection();
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider
+        .GetRequiredService<RoleManager<IdentityRole>>();
+    await IdentityRoleSeeder.SeedRolesAsync(roleManager);
+}
+
+app.UseHttpsRedirection();
 
 // Autentisering måste köras före behörighetskontroll
 app.UseAuthentication();
