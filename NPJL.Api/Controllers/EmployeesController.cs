@@ -1,11 +1,11 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using NPJL.Application.Services;
-using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
-using NPJL.Infrastructure.Identity;
+using Microsoft.AspNetCore.Mvc;
 using NPJL.Application.DTOs.Employees;
+using NPJL.Application.Services;
+using NPJL.Infrastructure.Identity;
+using System.Security.Claims;
 
 namespace NPJL.Api.Controllers
 {
@@ -18,8 +18,8 @@ namespace NPJL.Api.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         
         public EmployeesController(
-    EmployeeService employeeService,
-    UserManager<ApplicationUser> userManager)
+            EmployeeService employeeService,
+            UserManager<ApplicationUser> userManager)
         {
             _employeeService = employeeService;
             _userManager = userManager;
@@ -221,6 +221,15 @@ namespace NPJL.Api.Controllers
             {
                 return BadRequest(ex.Message);
             }
+        }
+
+        [Authorize(Roles = "Employee,Administrator")]
+        [HttpGet("search")]
+        public async Task<ActionResult<IReadOnlyList<EmployeeSearchResultDto>>> SearchEmployees([FromQuery] string query)
+        {
+            var matchingEmployees = await _employeeService.SearchEmployeesAsync(query);
+
+            return Ok(matchingEmployees);
         }
 
     }

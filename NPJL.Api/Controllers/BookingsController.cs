@@ -1,17 +1,17 @@
-﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using NPJL.Application.DTOs.Bookings;
-using NPJL.Application.Services;
+using NPJL.Application.Interfaces;
 using NPJL.Infrastructure.Identity;
 
 namespace NPJL.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class BookingsController(
-    BookingService bookingService,
+    IBookingService bookingService,
     UserManager<ApplicationUser> userManager) : ControllerBase
 {
     [HttpGet("my")]
@@ -37,5 +37,32 @@ public class BookingsController(
             user.CustomerId.Value);
 
         return Ok(bookings);
+    }
+
+    [HttpGet("{id:int}", Name = "GetBookingById")]
+    public async Task<IActionResult> GetById(int id)
+    {
+        // Call the Application's booking service to get a booking by its id.
+
+        var requestedBooking = await bookingService.GetByIdAsync(id);
+
+        if (requestedBooking is not null)
+            return Ok(requestedBooking);
+
+        return NotFound();
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "Employee,Administrator")]
+    public async Task<IActionResult> Create([FromBody] CreateBookingDto createBookingDto)
+    {
+        var bookingDto = await bookingService.CreateAsync(createBookingDto);
+
+        if (bookingDto is not null)
+        {
+            return CreatedAtAction(nameof(GetById), new { id = bookingDto.Id }, bookingDto);
+        }
+
+        return NotFound(); // Customer not found.
     }
 }

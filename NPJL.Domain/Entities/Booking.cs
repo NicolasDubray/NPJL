@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using NPJL.Domain.Enums;
+﻿using NPJL.Domain.Enums;
 
 
 namespace NPJL.Domain.Entities
@@ -14,9 +11,12 @@ namespace NPJL.Domain.Entities
         // Främmande nyckel till Customer
         public int CustomerId { get; set; }
 
-        // Bokningens tidsperiod
-        public DateTime StartTime { get; set; }
-        public DateTime EndTime { get; set; }
+        // Bokningens titel
+        public string Title { get; set; } = string.Empty;
+
+        // Bokningens schemalagda arbetspass
+        public ICollection<ScheduledAssignment> ScheduledAssignments { get; set; }
+            = new List<ScheduledAssignment>();
 
         // Bokningens status
         public BookingStatus Status { get; set; } = BookingStatus.Received;

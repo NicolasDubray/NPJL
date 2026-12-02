@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using NPJL.Domain.Entities;
-using NPJL.Application.DTOs.Bookings;
-using NPJL.Application.DTOs.Customers;
+﻿using NPJL.Domain.Entities;
 
 namespace NPJL.Application.Interfaces
 {
@@ -13,6 +8,7 @@ namespace NPJL.Application.Interfaces
     {
         // Hämtar en kund via kundens e-postadress.
         Task<Customer?> GetByEmailAsync(string email);
+        Task<IReadOnlyList<Customer>> SearchCustomersAsync(string[] splitQueryParts);
     }
 
 }

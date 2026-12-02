@@ -38,5 +38,23 @@ namespace NPJL.Infrastructure.Repositories
                 .FirstOrDefaultAsync(c =>
                     c.ContactInfos.Any(ci => ci.Email == email));
         }
+
+        public async Task<IReadOnlyList<Customer>> SearchCustomersAsync(string[] splitQueryParts)
+        {
+            IQueryable<Customer> matchingCustomers = Context.Customers;
+            foreach (var splitQueryPart in splitQueryParts)
+            {
+                matchingCustomers = matchingCustomers
+                    .Where(c =>
+                        c.ContactInfos.Any(i => i.Email.Contains(splitQueryPart) ||
+                        (c.CompanyName != null && c.CompanyName.Contains(splitQueryPart)) ||
+                        c.FirstName.Contains(splitQueryPart) ||
+                        c.LastName.Contains(splitQueryPart))
+                    )
+                    .Include(c => c.ContactInfos);
+            }
+
+            return await matchingCustomers.ToListAsync();
+        }
     }
 }

@@ -169,8 +169,8 @@ namespace NPJL.Application.Services
                         {
                             TeamId = te.TeamId,
                             BookingId = bt.BookingId,
-                            BookingStartTime = bt.Booking.StartTime,
-                            BookingEndTime = bt.Booking.EndTime,
+                            BookingStartTime = bt.Booking.ScheduledAssignments.Min(a => a.Date.ToDateTime(a.Start)),
+                            BookingEndTime = bt.Booking.ScheduledAssignments.Max(a => a.Date.ToDateTime(a.End)),
                             BookingStatus = bt.Booking.Status.ToString(),
                             CustomerId = bt.Booking.CustomerId,
 
@@ -250,6 +250,29 @@ namespace NPJL.Application.Services
             return true;
         }
 
+        public async Task<IReadOnlyList<EmployeeSearchResultDto>> SearchEmployeesAsync(string query)
+        {
+            var splitQueryParts = query.Split(' ', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+            var matchingEmployees = await _employeeRepository.SearchEmployeesAsync(splitQueryParts);
+
+            List<EmployeeSearchResultDto> employeeSearchResultDtos = new();
+
+            foreach (var matchingEmployee in matchingEmployees)
+            {
+                EmployeeSearchResultDto employeeSearchResultDto = new EmployeeSearchResultDto();
+
+                employeeSearchResultDto.Id = matchingEmployee.Id;
+                employeeSearchResultDto.Name = matchingEmployee.FirstName + " " + matchingEmployee.LastName;
+                employeeSearchResultDto.Emails = matchingEmployee.ContactInfos
+                                                    .Select(c => c.Email)
+                                                    .ToList();
+
+                employeeSearchResultDtos.Add(employeeSearchResultDto);
+            }
+
+            return employeeSearchResultDtos;
+        }
 
     }
 }

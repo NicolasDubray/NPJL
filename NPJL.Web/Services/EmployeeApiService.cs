@@ -1,4 +1,5 @@
 ﻿
+using NPJL.Application.DTOs.Customers;
 using NPJL.Application.DTOs.Employees;
 using System.Net.Http.Json;
 
@@ -139,7 +140,19 @@ namespace NPJL.Web.Services
                 "The API returned an unexpected response during registration.");
         }
 
+        public async Task<List<EmployeeSearchResultDto>> SearchEmployeesAsync(string query, CancellationToken cancellationToken)
+        {
+            var client = _authService.CreateAuthenticatedClient();
 
+            var response = await client.GetAsync($"api/Employees/search?query={Uri.EscapeDataString(query)}", cancellationToken);
+
+            response.EnsureSuccessStatusCode();
+
+            var matchingEmployees = await response.Content.ReadFromJsonAsync<List<EmployeeSearchResultDto>>(cancellationToken)
+                ?? throw new InvalidOperationException("Employee search API returned a null response.");
+
+            return matchingEmployees;
+        }
 
     }
 }

@@ -241,25 +241,21 @@ namespace NPJL.Infrastructure.Persistence.Migrations
                     b.Property<int>("CustomerId")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("EndTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("StartTime")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CustomerId");
 
-                    b.ToTable("Bookings", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_Bookings_EndTime", "[EndTime] > [StartTime]");
-                        });
+                    b.ToTable("Bookings", (string)null);
                 });
 
             modelBuilder.Entity("NPJL.Domain.Entities.BookingService", b =>
@@ -640,6 +636,41 @@ namespace NPJL.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_Salaries_Amount", "[Amount] > 0");
 
                             t.HasCheckConstraint("CK_Salaries_ValidTo", "[ValidTo] IS NULL OR [ValidTo] >= [ValidFrom]");
+                        });
+                });
+
+            modelBuilder.Entity("NPJL.Domain.Entities.ScheduledAssignment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("End")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeOnly>("Start")
+                        .HasColumnType("time(0)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.ToTable("ScheduledAssignment", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ScheduledAssignment_TimeRange", "[End] > [Start]");
                         });
                 });
 
@@ -1055,6 +1086,25 @@ namespace NPJL.Infrastructure.Persistence.Migrations
                     b.Navigation("Employee");
                 });
 
+            modelBuilder.Entity("NPJL.Domain.Entities.ScheduledAssignment", b =>
+                {
+                    b.HasOne("NPJL.Domain.Entities.Booking", "Booking")
+                        .WithMany("ScheduledAssignments")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NPJL.Domain.Entities.Employee", "Employee")
+                        .WithMany("ScheduledAssignments")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("Employee");
+                });
+
             modelBuilder.Entity("NPJL.Domain.Entities.TeamEmployee", b =>
                 {
                     b.HasOne("NPJL.Domain.Entities.Employee", "Employee")
@@ -1118,6 +1168,8 @@ namespace NPJL.Infrastructure.Persistence.Migrations
 
                     b.Navigation("InvoiceBooking");
 
+                    b.Navigation("ScheduledAssignments");
+
                     b.Navigation("TimeReports");
                 });
 
@@ -1143,6 +1195,8 @@ namespace NPJL.Infrastructure.Persistence.Migrations
                     b.Navigation("Employments");
 
                     b.Navigation("Salaries");
+
+                    b.Navigation("ScheduledAssignments");
 
                     b.Navigation("TeamEmployees");
 

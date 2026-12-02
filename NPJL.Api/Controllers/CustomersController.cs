@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NPJL.Application.DTOs.Customers;
 using NPJL.Application.Services;
@@ -8,11 +9,12 @@ namespace NPJL.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "Customer")]
+    [Authorize]
     public class CustomersController(CustomerService customerService) : ControllerBase
     {
         // Hämtar profilen för den inloggade kunden.
         [HttpGet("my")]
+        [Authorize(Roles = "Customer")]
         public async Task<ActionResult<CustomerDto>> GetMyProfile()
         {
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
@@ -32,6 +34,15 @@ namespace NPJL.Api.Controllers
             {
                 return NotFound();
             }
+        }
+
+        [Authorize(Roles = "Employee,Administrator")]
+        [HttpGet("search")]
+        public async Task<ActionResult<IReadOnlyList<CustomerSearchResultDto>>> SearchCustomers([FromQuery] string query)
+        {
+            var matchingCustomers = await customerService.SearchCustomersAsync(query);
+
+            return Ok(matchingCustomers);
         }
     }
 }

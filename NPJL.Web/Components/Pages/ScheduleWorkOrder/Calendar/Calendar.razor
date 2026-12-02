@@ -1,0 +1,74 @@
+﻿@using Microsoft.JSInterop
+@using Microsoft.AspNetCore.Components
+@using NPJL.Web.Models
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<div @ref="calendarElem"></div>
+
+@code {
+    [Parameter]
+    public EventCallback<List<string>> OnDatesSelected { get; set; }
+
+    [Parameter]
+    public EventCallback<List<CalendarEvent>> OnEventsMoved { get; set; }
+
+    private DotNetObjectReference<Calendar>? dotNetObjRef;
+
+    [Parameter]
+    public List<CalendarEvent> Events { get; set; } = new();
+
+    private ElementReference calendarElem;
+
+    private IJSObjectReference? calendarModule;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            dotNetObjRef = DotNetObjectReference.Create(this);
+
+            calendarModule = await JS.InvokeAsync<IJSObjectReference>(
+                "import",
+                "./js/calendar.bundle.js");
+
+            await calendarModule.InvokeVoidAsync("initializeCalendar", calendarElem, dotNetObjRef);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (calendarModule is not null)
+        {
+            try
+            {
+                await calendarModule.InvokeVoidAsync("destroyCalendar");
+                await calendarModule.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // Browser disconnected before cleanup.
+            }
+        }
+
+        dotNetObjRef?.Dispose();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if(calendarModule is not null)
+            await calendarModule.InvokeVoidAsync("updateCalendarEvents", Events);
+    }
+
+    [JSInvokable]
+    public async Task DatesSelected(List<string> selectedDates)
+    {
+        await OnDatesSelected.InvokeAsync(selectedDates);
+    }    
+
+    [JSInvokable]
+    public async Task EventsMoved(List<CalendarEvent> movedEvents)
+    {
+        await OnEventsMoved.InvokeAsync(movedEvents);
+    }
+}

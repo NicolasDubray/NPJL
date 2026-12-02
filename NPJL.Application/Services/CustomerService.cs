@@ -88,6 +88,35 @@ namespace NPJL.Application.Services
             return customer == null ? null : ToDto(customer);
         }
 
+        public async Task<IReadOnlyList<CustomerSearchResultDto>> SearchCustomersAsync(string query)
+        {
+            var splitQueryParts = query.Split(' ', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+            var matchingCustomers = await _customerRepository.SearchCustomersAsync(splitQueryParts);
+
+            List<CustomerSearchResultDto> customerSearchResultDtos = new();
+
+            foreach (var matchingCustomer in matchingCustomers)
+            {
+                CustomerSearchResultDto customerSearchResultDto = new CustomerSearchResultDto();
+
+                customerSearchResultDto.Id = matchingCustomer.Id;
+
+                if (matchingCustomer.IsCompany)
+                    customerSearchResultDto.Name = matchingCustomer.CompanyName ?? "Company name N/A";
+                else
+                    customerSearchResultDto.Name = matchingCustomer.FirstName + " " + matchingCustomer.LastName;
+
+                customerSearchResultDto.Emails = matchingCustomer.ContactInfos
+                                                    .Select(c => c.Email)
+                                                    .ToList();
+
+                customerSearchResultDtos.Add(customerSearchResultDto);
+            }
+
+            return customerSearchResultDtos;
+        }
+
         public async Task DeactivateAsync(int id)
         {
             var customer = await _customerRepository.GetByIdAsync(id)
@@ -115,6 +144,5 @@ namespace NPJL.Application.Services
                 }
             };
         }
-
     }
 }

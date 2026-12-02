@@ -4,8 +4,8 @@
     {
         public int Id { get; init; }
         public string Title { get; init; } = String.Empty;
-        public DateTime StartTime { get; init; }
-        public DateTime EndTime { get; init; }
         public string Status { get; init; } = String.Empty;
+        public int CustomerId { get; init; }
+        public List<ScheduledAssignmentDto> ScheduledAssignments { get; init; } = new();
     }
 }
