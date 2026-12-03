@@ -1,3 +1,8 @@
+### Requirements
+- Install [Node.js](https://nodejs.org/) (npm is included).
+- Open a terminal in the `NPJL.Web` project directory, where `package.json` is located.
+- Run `npm.cmd ci` in PowerShell to install the dependencies listed in `package-lock.json`.
+
 # NPJL
 admin 1
 (admin visningskonto)
