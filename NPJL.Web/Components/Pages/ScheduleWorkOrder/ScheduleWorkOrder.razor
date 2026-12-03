@@ -80,6 +80,10 @@
             {
                 ErrorMessage = "The scheduling could not be created; the customer was not found.";
             }
+            else if (ex.StatusCode is System.Net.HttpStatusCode.BadRequest)
+            {
+                ErrorMessage = ex.Message;
+            }
             else
             {
                 ErrorMessage = "The scheduling could not be created.";

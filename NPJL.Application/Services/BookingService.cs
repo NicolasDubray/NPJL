@@ -1,4 +1,5 @@
-﻿using NPJL.Application.DTOs.Bookings;
+﻿using System.ComponentModel.DataAnnotations;
+using NPJL.Application.DTOs.Bookings;
 using NPJL.Application.Interfaces;
 using NPJL.Domain.Entities;
 
@@ -56,6 +57,9 @@ namespace NPJL.Application.Services
 
         public async Task<BookingDto?> CreateAsync(CreateBookingDto createBookingDto)
         {
+            if (createBookingDto.ScheduledAssignments is not { Count: > 0 })
+                throw new ValidationException("At least one scheduled assignment is required.");
+
             if (createBookingDto.CustomerId == null)
                 return null;
 

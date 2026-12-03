@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -56,13 +57,20 @@ public class BookingsController(
     [Authorize(Roles = "Employee,Administrator")]
     public async Task<IActionResult> Create([FromBody] CreateBookingDto createBookingDto)
     {
-        var bookingDto = await bookingService.CreateAsync(createBookingDto);
-
-        if (bookingDto is not null)
+        try
         {
-            return CreatedAtAction(nameof(GetById), new { id = bookingDto.Id }, bookingDto);
-        }
+            var bookingDto = await bookingService.CreateAsync(createBookingDto);
 
-        return NotFound(); // Customer not found.
+            if (bookingDto is not null)
+            {
+                return CreatedAtAction(nameof(GetById), new { id = bookingDto.Id }, bookingDto);
+            }
+
+            return NotFound(); // Customer not found.
+        }
+        catch (ValidationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 }
